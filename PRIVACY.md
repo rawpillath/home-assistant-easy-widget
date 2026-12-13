@@ -1,0 +1,7 @@
+# Privacy / Datenschutz
+
+Home Assistant Easy Widget connects directly to the Home Assistant server you enter. Only that server receives your token for authentication, plus the state requests and device commands you make. The token is stored locally with encryption backed by Android Keystore. Settings, selected entities and recent device states stay on the Android device and are used by the local widget. The app does not contain advertising, analytics or a separate account service. Demo mode is offline. To remove the data, sign out under **Settings → Account**, clear the app's Android storage, or uninstall the app. Use HTTPS outside your trusted home network. HTTP connections to private IP addresses are not encrypted.
+
+## Deutsch
+
+Die App sendet den Token zur Anmeldung sowie Statusabfragen und Schaltbefehle direkt an den Home-Assistant-Server, den du eingibst. Der Token wird lokal verschlüsselt, der Schlüssel liegt im Android Keystore. Einstellungen, Geräteauswahl und letzte Gerätestände bleiben auf dem Handy und werden vom dortigen Widget verwendet. Es gibt keine Werbung, Analyse oder zusätzliche Konten. Der Demomodus funktioniert offline. Du kannst die App-Daten über **Einstellungen → Konto → Abmelden**, das Leeren des Android-App-Speichers oder die Deinstallation löschen. Verwende außerhalb des vertrauenswürdigen Heimnetzes HTTPS. HTTP-Verbindungen zu privaten IP-Adressen sind unverschlüsselt.
