@@ -1,0 +1,17 @@
+<resources>
+  <string name="prev_page">Vorherige Geräte</string>
+  <string name="next_page">Weitere Geräte</string>
+  <string name="sort_devices">Geräte sortieren</string>
+  <string name="finish_sort">Sortierung fertig</string>
+  <string name="move_up">Nach oben</string>
+  <string name="move_down">Nach unten</string>
+    <string name="cover_open">Öffnen</string>
+    <string name="cover_close">Schließen</string>
+    <string name="widget_action_failed">Quick Bar: Gerät antwortet nicht</string>
+    <string name="widget_action_wait">Quick Bar: Bitte erneut tippen</string>
+    <string name="widget_sending">Befehl wird gesendet</string>
+    <string name="widget_sent">Befehl angenommen</string>
+    <string name="cover_stop">Stopp</string>
+    <string name="cover_closed_share">%1$d Prozent geschlossen</string>
+    <string name="all_devices">Alle Geräte</string>
+</resources>

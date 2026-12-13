@@ -1,0 +1,5 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="44dp" android:orientation="horizontal" android:paddingStart="4dp" android:background="@drawable/tile_off">
+    <TextView android:id="@+id/sortName" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:gravity="center_vertical" android:singleLine="true" android:ellipsize="end" android:textSize="12sp" android:textColor="#FFFFFF"/>
+    <TextView android:id="@+id/sortUp" android:layout_width="31dp" android:layout_height="match_parent" android:gravity="center" android:text="↑" android:textSize="19sp" android:textColor="#97E6CC" android:contentDescription="@string/move_up"/>
+    <TextView android:id="@+id/sortDown" android:layout_width="31dp" android:layout_height="match_parent" android:gravity="center" android:text="↓" android:textSize="19sp" android:textColor="#97E6CC" android:contentDescription="@string/move_down"/>
+</LinearLayout>

@@ -1,0 +1,17 @@
+<resources>
+  <string name="prev_page">Previous devices</string>
+  <string name="next_page">More devices</string>
+  <string name="sort_devices">Sort devices</string>
+  <string name="finish_sort">Finish sorting</string>
+  <string name="move_up">Move up</string>
+  <string name="move_down">Move down</string>
+    <string name="cover_open">Open</string>
+    <string name="cover_close">Close</string>
+    <string name="widget_action_failed">Quick Bar: device did not respond</string>
+    <string name="widget_action_wait">Quick Bar: please tap again</string>
+    <string name="widget_sending">Sending command</string>
+    <string name="widget_sent">Command accepted</string>
+    <string name="cover_stop">Stop</string>
+    <string name="cover_closed_share">%1$d percent closed</string>
+    <string name="all_devices">All devices</string>
+</resources>
