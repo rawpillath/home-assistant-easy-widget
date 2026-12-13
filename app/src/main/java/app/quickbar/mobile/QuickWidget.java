@@ -31,10 +31,6 @@ public final class QuickWidget extends AppWidgetProvider {
     @Override public void onDeleted(Context c,int[] ids){
         Home h=new Home(c);for(int id:ids)h.p.edit().remove("page_"+id).remove("sorting_"+id).remove("section_"+id).apply();
     }
-    static boolean horizontal(Home h,Bundle size){
-        int w=size.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH,115), height=size.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT,150);
-        return w>=165&&(height<110||h.p.getBoolean("horizontal",false));
-    }
     static int[] ids(Context c,AppWidgetManager m){return m.getAppWidgetIds(new ComponentName(c,QuickWidget.class));}
     static boolean owns(Context c,int id){
         if(id<=0)return false;
@@ -64,7 +60,15 @@ public final class QuickWidget extends AppWidgetProvider {
         if(DeviceOrder.step(order,id,step)&&h.order(order))update(c);
     }
     static List<WidgetSections.Section> sections(Context c,Home h){
-        return WidgetSections.decode(h.p.getString("widget_sections",""),c.getString(R.string.all_devices));
+        String defaultName=switch(h.p.getInt("lang",-1)){
+            case 0 -> "All devices";
+            case 1 -> "Alle Geräte";
+            case 2 -> "Tüm cihazlar";
+            case 3 -> "كل الأجهزة";
+            case 4 -> "Все устройства";
+            default -> c.getString(R.string.all_devices);
+        };
+        return WidgetSections.decode(h.p.getString("widget_sections",""),defaultName);
     }
     static int sectionIndex(Home h,int id,int count){return WidgetSections.index(h.p.getInt("section_"+id,0),count);}
     static List<Home.Device> sectionDevices(Context c,Home h,int id){
@@ -77,15 +81,14 @@ public final class QuickWidget extends AppWidgetProvider {
         for(int id:ids(c,manager))editor.remove("section_"+id).remove("page_"+id);
         editor.apply();update(c);
     }
-    static boolean scroll(Home h,Bundle size,boolean sort){
-        return !sort&&!horizontal(h,size)&&!h.p.getBoolean("widget_direct_only",false);
+    static boolean scroll(Home h,boolean sort){
+        return !sort&&!h.p.getBoolean("widget_direct_only",false);
     }
     static void redrawStates(Context c){update(c);}
     static void showActionStatus(Context c,int id,String symbol,int label){
         if(!owns(c,id)||sorting(new Home(c),id))return;
         AppWidgetManager manager=AppWidgetManager.getInstance(c);
-        boolean wide=horizontal(new Home(c),manager.getAppWidgetOptions(id));
-        RemoteViews update=new RemoteViews(c.getPackageName(),wide?R.layout.widget_wide:R.layout.widget);
+        RemoteViews update=new RemoteViews(c.getPackageName(),R.layout.widget);
         update.setTextViewText(R.id.widgetStatus,symbol);
         update.setContentDescription(R.id.widgetStatus,c.getString(label));
         manager.partiallyUpdateAppWidget(id,update);
@@ -107,20 +110,19 @@ public final class QuickWidget extends AppWidgetProvider {
         if(Build.VERSION.SDK_INT>=31)flags|=PendingIntent.FLAG_MUTABLE;
         return PendingIntent.getForegroundService(c,widget,service,flags);
     }
-    static int limit(Bundle size,boolean wide){
-        return wide?WidgetPaging.limit(size.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH,115))
-            :WidgetPaging.verticalLimit(size.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT,150));
+    static int limit(Bundle size){
+        return WidgetPaging.verticalLimit(size.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT,150));
     }
     static void page(Context c,int id,int delta){
         if(delta!=1&&delta!=-1)return;
         AppWidgetManager m=AppWidgetManager.getInstance(c);Home h=new Home(c);
         Bundle size=m.getAppWidgetOptions(id);
-        boolean sort=sorting(h,id),wide=!sort&&horizontal(h,size);
-        boolean scroll=scroll(h,size,sort);
+        boolean sort=sorting(h,id);
+        boolean scroll=scroll(h,sort);
         List<WidgetSections.Section> sections=sections(c,h);
         int section=sort?0:sectionIndex(h,id,sections.size());
         int total=sort?h.visible().size():sectionDevices(c,h,id).size();
-        int quota=limit(size,wide);
+        int quota=limit(size);
         int last=scroll?0:WidgetPaging.last(total,quota);
         int page=scroll?0:WidgetPaging.clamp(h.p.getInt("page_"+id,0),total,quota);
         int next=page+delta;
@@ -132,9 +134,8 @@ public final class QuickWidget extends AppWidgetProvider {
         h.p.edit().putInt("page_"+id,next).putInt("section_"+id,section).apply();
         render(c,m,id);
     }
-    static RemoteViews tile(Context c,Home.Device e,boolean horizontal){
-        int layout=e.cover()?(horizontal?R.layout.widget_cover_wide:R.layout.widget_cover)
-            :(horizontal?R.layout.widget_horizontal_tile:R.layout.widget_tile);
+    static RemoteViews tile(Context c,Home.Device e){
+        int layout=e.cover()?R.layout.widget_cover:R.layout.widget_tile;
         RemoteViews child=new RemoteViews(c.getPackageName(),layout);
         child.setTextViewText(R.id.widgetTile,e.label());
         if(e.cover()){
@@ -192,13 +193,12 @@ public final class QuickWidget extends AppWidgetProvider {
         return row;
     }
     static void render(Context c,AppWidgetManager m,int id){
-        Home h=new Home(c);Bundle size=m.getAppWidgetOptions(id);boolean sort=sorting(h,id),wide=!sort&&horizontal(h,size);
-        RemoteViews v=new RemoteViews(c.getPackageName(),wide?R.layout.widget_wide:R.layout.widget);
+        Home h=new Home(c);Bundle size=m.getAppWidgetOptions(id);boolean sort=sorting(h,id);
+        RemoteViews v=new RemoteViews(c.getPackageName(),R.layout.widget);
         List<WidgetSections.Section> groups=sections(c,h);
         int section=sectionIndex(h,id,groups.size());
-        boolean scroll=scroll(h,size,sort);
+        boolean scroll=scroll(h,sort);
         List<Home.Device> devices=sort?h.visible():WidgetSections.devices(h.visible(),groups.get(section));
-        if(h.p.getBoolean("opaque",false))v.setInt(R.id.widgetRoot,"setBackgroundColor",0xff192339);
         Intent open=new Intent(c,MainActivity.class);
         v.setOnClickPendingIntent(R.id.widgetHeader,PendingIntent.getActivity(c,id,open,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT));
         String title=sort?"↕":h.ready()?groups.get(section).title():"Setup ↗";
@@ -207,7 +207,7 @@ public final class QuickWidget extends AppWidgetProvider {
             v.setContentDescription(R.id.sortToggle,c.getString(sort?R.string.finish_sort:R.string.sort_devices));
             if(sort)v.setTextViewText(R.id.sortToggle,"✓");
         }else v.setViewVisibility(R.id.sortToggle,android.view.View.GONE);
-        int quota=limit(size,wide);
+        int quota=limit(size);
         int page=scroll?0:WidgetPaging.clamp(h.p.getInt("page_"+id,0),devices.size(),quota);
         int last=scroll?0:WidgetPaging.last(devices.size(),quota);
         v.setTextViewText(R.id.widgetHeader,last>0?title+" "+(page+1)+"/"+(last+1):title);
@@ -226,7 +226,7 @@ public final class QuickWidget extends AppWidgetProvider {
             v.removeAllViews(R.id.widgetTiles);
             for(int pos=page*quota;pos<Math.min((page+1)*quota,devices.size());pos++){
                 Home.Device e=devices.get(pos);
-                RemoteViews child=sort?sortRow(c,e,pos,devices.size(),id):tile(c,e,wide);
+                RemoteViews child=sort?sortRow(c,e,pos,devices.size(),id):tile(c,e);
                 if(!sort)bindTile(c,child,e,id,false);
                 v.addView(R.id.widgetTiles,child);
             }

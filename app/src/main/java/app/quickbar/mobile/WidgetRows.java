@@ -29,7 +29,7 @@ public final class WidgetRows extends RemoteViewsService {
             public RemoteViews getViewAt(int pos){
                 if(pos<0||pos>=rows.size())return null;
                 Home.Device e=rows.get(pos);
-                RemoteViews v=QuickWidget.tile(c,e,false);
+                RemoteViews v=QuickWidget.tile(c,e);
                 QuickWidget.bindTile(c,v,e,0,true);
                 return v;
             }

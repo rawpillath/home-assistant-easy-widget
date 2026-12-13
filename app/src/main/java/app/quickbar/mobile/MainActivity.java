@@ -23,11 +23,11 @@ public final class MainActivity extends Activity {
     }};
     final String[] langs={"English","Deutsch","Türkçe","العربية","Русский"};
     final String[][] labels={
-        {"Quick Bar","Connect","Demo","Settings","Devices","Horizontal","Opaque","Add widget","Account","Refresh","No devices selected","Address or local IP","Long-lived access token","Back","Connection failed","Sign out","Higher","Lower"},
-        {"Quick Bar","Verbinden","Demo","Einstellungen","Geräte","Horizontal","Deckend","Widget hinzufügen","Konto","Aktualisieren","Keine Geräte ausgewählt","Adresse oder lokale IP","Langlebiger Zugriffstoken","Zurück","Verbindung fehlgeschlagen","Abmelden","Hoch","Runter"},
-        {"Quick Bar","Bağlan","Demo","Ayarlar","Cihazlar","Yatay","Opak","Widget ekle","Hesap","Yenile","Cihaz seçilmedi","Adres veya yerel IP","Uzun ömürlü erişim anahtarı","Geri","Bağlantı başarısız","Çıkış","Yukarı","Aşağı"},
-        {"Quick Bar","اتصال","تجربة","الإعدادات","الأجهزة","أفقي","معتم","إضافة أداة","الحساب","تحديث","لا توجد أجهزة محددة","العنوان أو IP المحلي","رمز الوصول طويل الأجل","رجوع","فشل الاتصال","تسجيل الخروج","أعلى","أسفل"},
-        {"Quick Bar","Подключить","Демо","Настройки","Устройства","Горизонтально","Непрозрачно","Добавить виджет","Аккаунт","Обновить","Устройства не выбраны","Адрес или локальный IP","Долгосрочный токен доступа","Назад","Ошибка подключения","Выйти","Выше","Ниже"}
+        {"Quick Bar","Connect","Demo","Settings","Devices","","","Add widget","Account","Refresh","No devices selected","Address or local IP","Long-lived access token","Back","Connection failed","Sign out","Higher","Lower"},
+        {"Quick Bar","Verbinden","Demo","Einstellungen","Geräte","","","Widget hinzufügen","Konto","Aktualisieren","Keine Geräte ausgewählt","Adresse oder lokale IP","Langlebiger Zugriffstoken","Zurück","Verbindung fehlgeschlagen","Abmelden","Hoch","Runter"},
+        {"Quick Bar","Bağlan","Demo","Ayarlar","Cihazlar","","","Widget ekle","Hesap","Yenile","Cihaz seçilmedi","Adres veya yerel IP","Uzun ömürlü erişim anahtarı","Geri","Bağlantı başarısız","Çıkış","Yukarı","Aşağı"},
+        {"Quick Bar","اتصال","تجربة","الإعدادات","الأجهزة","","","إضافة أداة","الحساب","تحديث","لا توجد أجهزة محددة","العنوان أو IP المحلي","رمز الوصول طويل الأجل","رجوع","فشل الاتصال","تسجيل الخروج","أعلى","أسفل"},
+        {"Quick Bar","Подключить","Демо","Настройки","Устройства","","","Добавить виджет","Аккаунт","Обновить","Устройства не выбраны","Адрес или локальный IP","Долгосрочный токен доступа","Назад","Ошибка подключения","Выйти","Выше","Ниже"}
     };
     final String[][] sortLabels={
         {"Sort devices","Hold ⠿ and drag, or move with ↑ and ↓.","Move to top","Save","Select at least two devices first."},
@@ -40,6 +40,8 @@ public final class MainActivity extends Activity {
     String s(int n){return labels[home.p.getInt("lang",0)][n];}
     @Override public void onCreate(Bundle b){
         super.onCreate(b); home=new Home(this);
+        if(home.p.contains("horizontal")||home.p.contains("opaque"))
+            home.p.edit().remove("horizontal").remove("opaque").apply();
         if(!home.p.contains("lang"))new AlertDialog.Builder(this).setTitle("Choose your language").setCancelable(false).setItems(langs,(a,i)->{home.p.edit().putInt("lang",i).apply();screen();}).show();
         screen();
     }
@@ -74,25 +76,36 @@ public final class MainActivity extends Activity {
         add(stage,control("↕  "+extra(0),Home.OFF,()->new DeviceSortDialog(this,home.visible()).show()),43);
         List<WidgetSections.Section> pages=QuickWidget.sections(this,home);
         appSection=WidgetSections.index(appSection,pages.size());
-        if(pages.size()>1){
-            add(stage,control(pages.get(appSection).title()+"  ▾",Home.OFF,()->{
-                List<WidgetSections.Section> sections=QuickWidget.sections(this,home);
-                String[] names=new String[sections.size()];for(int idx=0;idx<names.length;idx++)names[idx]=sections.get(idx).title();
-                new AlertDialog.Builder(this).setTitle(pick("Seite auswählen","Choose page")).setItems(names,(d,which)->{appSection=which;screen();}).show();
-            }),37);
-        }
-        List<Home.Device> ds=WidgetSections.devices(home.visible(),pages.get(appSection)); if(ds.isEmpty())add(stage,title(s(10),16),55);
-        boolean horizontal=home.p.getBoolean("horizontal",false);
-        LinearLayout deviceRow=stage;
-        if(horizontal){HorizontalScrollView hor=new HorizontalScrollView(this);deviceRow=linear(true);hor.addView(deviceRow);add(stage,hor,118);}
+        LinearLayout pageRow=linear(true);
+        TextView heading=title(pages.get(appSection).title()+(pages.size()>1?"  ▾":""),13);
+        heading.setTextColor(Home.MINT);heading.setTypeface(null,Typeface.BOLD);
+        heading.setGravity(Gravity.CENTER_VERTICAL);heading.setPadding(dp(6),0,dp(6),0);
+        heading.setSingleLine(true);heading.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        if(Build.VERSION.SDK_INT>=28)heading.setAccessibilityHeading(true);
+        if(pages.size()>1)heading.setOnClickListener(v->{
+            List<WidgetSections.Section> sections=QuickWidget.sections(this,home);
+            String[] names=new String[sections.size()];for(int idx=0;idx<names.length;idx++)names[idx]=sections.get(idx).title();
+            new AlertDialog.Builder(this).setTitle(pick("Seite auswählen","Choose page")).setItems(names,(d,which)->{
+                appSection=which;currentScroll.scrollTo(0,0);screen();
+            }).show();
+        });
+        pageRow.addView(heading,new LinearLayout.LayoutParams(0,-1,1));
+        TextView addPage=control("+",Home.OFF,()->{
+            List<WidgetSections.Section> sections=QuickWidget.sections(this,home);
+            if(sections.size()<WidgetSections.MAX)editPage(sections.size(),sections);
+        });
+        addPage.setContentDescription(pick("Seite hinzufügen","Add page"));
+        pageRow.addView(addPage,new LinearLayout.LayoutParams(dp(42),-1));
+        add(stage,pageRow,42);
+        List<Home.Device> ds=WidgetSections.devices(home.visible(),pages.get(appSection));
+        if(ds.isEmpty())add(stage,title(s(10),16),55);
         for(Home.Device e:ds){
             View tile=e.cover()?coverTile(e):control(e.label(),e.lit()?Home.MINT:Home.OFF,()->{
                 if(e.usable()&&!busy)task(true,()->home.action(e.id(),null));
             });
             tile.setEnabled(e.usable());
             if(!e.usable())tile.setAlpha(.5f);
-            if(horizontal){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(dp(145),dp(60));p.rightMargin=dp(8);deviceRow.addView(tile,p);}
-            else add(deviceRow,tile,51);
+            add(stage,tile,51);
         }
     }
     void showLogin(){
@@ -251,17 +264,16 @@ public final class MainActivity extends Activity {
         appSection=0;QuickWidget.resetSections(this);screen();
     }
     void menu(){
-        String[] options={s(4),s(5)+" "+(home.p.getBoolean("horizontal",false)?"✓":""),s(6)+" "+(home.p.getBoolean("opaque",false)?"✓":""),s(7),"Language",s(8),extra(0),privacyLabel(),pick("Widget-Seiten","Widget pages")};
+        String[] options={s(4),s(7),"Language",s(8),extra(0),privacyLabel(),pick("Widget-Seiten","Widget pages")};
         new AlertDialog.Builder(this).setTitle(s(3)).setItems(options,(d,i)->{
             switch(i){
                 case 0 -> devices();
-                case 1,2 -> {String k=i==1?"horizontal":"opaque";home.p.edit().putBoolean(k,!home.p.getBoolean(k,false)).apply();QuickWidget.update(this);screen();}
-                case 3 -> {AppWidgetManager m=AppWidgetManager.getInstance(this);if(m.isRequestPinAppWidgetSupported())m.requestPinAppWidget(new ComponentName(this,QuickWidget.class),null,null);else Toast.makeText(this,"Home screen → Widgets → Quick Bar",Toast.LENGTH_LONG).show();}
-                case 4 -> language();
-                case 6 -> new DeviceSortDialog(this,home.visible()).show();
-                case 7 -> privacy();
-                case 8 -> pagesMenu();
-                case 5 -> new AlertDialog.Builder(this).setTitle(s(8)).setMessage(home.demo()?"Demo":home.p.getString("base",""))
+                case 1 -> {AppWidgetManager m=AppWidgetManager.getInstance(this);if(m.isRequestPinAppWidgetSupported())m.requestPinAppWidget(new ComponentName(this,QuickWidget.class),null,null);else Toast.makeText(this,"Home screen → Widgets → Quick Bar",Toast.LENGTH_LONG).show();}
+                case 2 -> language();
+                case 4 -> new DeviceSortDialog(this,home.visible()).show();
+                case 5 -> privacy();
+                case 6 -> pagesMenu();
+                case 3 -> new AlertDialog.Builder(this).setTitle(s(8)).setMessage(home.demo()?"Demo":home.p.getString("base",""))
                   .setNegativeButton(s(13),null).setPositiveButton(s(15),(q,w)->{home.p.edit().remove("states").remove("secret").remove("base").remove("demo").remove("selection").remove("order").remove("widget_sections").apply();QuickWidget.resetOrder(this);screen();}).show();
             }
         }).setNegativeButton(s(13),null).show();

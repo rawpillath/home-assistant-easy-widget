@@ -14,7 +14,7 @@
       }
     },
     "address": "https://raw.githubusercontent.com/rawpillath/home-assistant-easy-widget/main/fdroid/repo",
-    "timestamp": 1797180659000,
+    "timestamp": 1797181139000,
     "categories": {
       "System": {
         "name": {
@@ -32,7 +32,7 @@
         ],
         "changelog": "https://github.com/rawpillath/home-assistant-easy-widget/releases",
         "issueTracker": "https://github.com/rawpillath/home-assistant-easy-widget/issues",
-        "lastUpdated": 1797180643000,
+        "lastUpdated": 1797181139000,
         "license": "MIT",
         "sourceCode": "https://github.com/rawpillath/home-assistant-easy-widget",
         "webSite": "https://github.com/rawpillath/home-assistant-easy-widget",
@@ -49,6 +49,35 @@
         "preferredSigner": "cff4b1499e5cf1362c8ea570f62fce0f67b422ae6a99b6e48bfd5334fe87269d"
       },
       "versions": {
+        "dda39fcaa08678f9a5d4aa4d225c9eb5a0e0dd6f57f7d6abe3495719dfe01dbb": {
+          "added": 1797181139000,
+          "file": {
+            "name": "/app.quickbar.mobile_11.apk",
+            "sha256": "dda39fcaa08678f9a5d4aa4d225c9eb5a0e0dd6f57f7d6abe3495719dfe01dbb",
+            "size": 66669
+          },
+          "manifest": {
+            "versionName": "0.11-test",
+            "versionCode": 11,
+            "usesSdk": {
+              "minSdkVersion": 26,
+              "targetSdkVersion": 35
+            },
+            "signer": {
+              "sha256": [
+                "cff4b1499e5cf1362c8ea570f62fce0f67b422ae6a99b6e48bfd5334fe87269d"
+              ]
+            },
+            "usesPermission": [
+              {
+                "name": "android.permission.INTERNET"
+              },
+              {
+                "name": "android.permission.FOREGROUND_SERVICE"
+              }
+            ]
+          }
+        },
         "19b19b65f878568f6ab843339834f9fc10a0d42010092a1fe730eeeb2c131971": {
           "added": 1797180643000,
           "file": {

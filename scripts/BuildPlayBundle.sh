@@ -12,7 +12,7 @@ trap 'rm -rf "$scratch"' EXIT
 cd "$p/app/src/main"
 mkdir -p "$scratch/gen" "$scratch/classes" "$scratch/module/manifest" "$scratch/module/dex"
 "$bt/aapt2" compile --dir res -o "$scratch/res.zip"
-"$bt/aapt2" link --proto-format -I "$jar" --manifest AndroidManifest.xml --min-sdk-version 26 --target-sdk-version 36 --version-code 10 --version-name 0.10.0 --java "$scratch/gen" -o "$scratch/res.apk" "$scratch/res.zip"
+"$bt/aapt2" link --proto-format -I "$jar" --manifest AndroidManifest.xml --min-sdk-version 26 --target-sdk-version 36 --version-code 11 --version-name 0.11.0 --java "$scratch/gen" -o "$scratch/res.apk" "$scratch/res.zip"
 find java "$scratch/gen" -name '*.java' -print > "$scratch/source.txt"
 if [[ -n "${QUICKBAR_ECJ:-}" ]]; then
     compiler=(java -jar "$QUICKBAR_ECJ" -17)
@@ -31,7 +31,7 @@ java -cp "$jar:$scratch/classes:$scratch" app.quickbar.mobile.HomeSmoke
 unzip -qo "$scratch/res.apk" -d "$scratch/module"
 mv "$scratch/module/AndroidManifest.xml" "$scratch/module/manifest/"
 (cd "$scratch/module"; zip -qr "$scratch/base.zip" manifest dex res resources.pb)
-candidate="$dest/Quick-Bar-Android-0.10.0-unsigned.aab"
+candidate="$dest/Quick-Bar-Android-0.11.0-unsigned.aab"
 java -jar "$bundletool" build-bundle --modules="$scratch/base.zip" --output="$candidate" --overwrite
 java -jar "$bundletool" validate --bundle="$candidate"
 java -jar "$bundletool" dump manifest --bundle="$candidate" --module=base

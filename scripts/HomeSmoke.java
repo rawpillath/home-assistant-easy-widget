@@ -73,6 +73,10 @@ public class HomeSmoke {
         if(!WidgetSections.devices(java.util.List.of(blind,lightOn),restored.get(1)).equals(java.util.List.of(blind,lightOn))
             ||!WidgetSections.devices(java.util.List.of(blind,lightOn),restored.get(2)).equals(java.util.List.of(blind)))
             throw new AssertionError("sections preserve manual order and filter visibility");
+        var fresh=WidgetSections.decode("","Alle Geräte");
+        if(fresh.size()!=1||!fresh.get(0).all()||!"Alle Geräte".equals(fresh.get(0).title())
+            ||!WidgetSections.devices(java.util.List.of(blind,lightOn),fresh.get(0)).equals(java.util.List.of(blind,lightOn)))
+            throw new AssertionError("fresh setup shows one titled page with all devices");
         System.out.println("Android URL, entity gate, widget paging, device ordering, and light/cover widget smoke tests passed.");
     }
     static void pageCoverage(int n,int width) {

@@ -1,6 +1,6 @@
 {
   "repo": {
-    "timestamp": 1797180659000,
+    "timestamp": 1797181139000,
     "version": 20002,
     "name": "Home Assistant Easy Widget",
     "icon": "easy-widget.png",
@@ -18,8 +18,8 @@
         "System"
       ],
       "changelog": "https://github.com/rawpillath/home-assistant-easy-widget/releases",
-      "suggestedVersionName": "0.10-test",
-      "suggestedVersionCode": "10",
+      "suggestedVersionName": "0.11-test",
+      "suggestedVersionCode": "11",
       "description": "Independent Home Assistant Android widget. Switch lights and switches,\nopen, stop or close supported shutters, and make named pages.\nIt connects directly to your Home Assistant instance and has no tracking.\n",
       "issueTracker": "https://github.com/rawpillath/home-assistant-easy-widget/issues",
       "license": "MIT",
@@ -29,11 +29,35 @@
       "webSite": "https://github.com/rawpillath/home-assistant-easy-widget",
       "added": 1797180643000,
       "packageName": "app.quickbar.mobile",
-      "lastUpdated": 1797180643000
+      "lastUpdated": 1797181139000
     }
   ],
   "packages": {
     "app.quickbar.mobile": [
+      {
+        "added": 1797181139000,
+        "apkName": "app.quickbar.mobile_11.apk",
+        "hash": "dda39fcaa08678f9a5d4aa4d225c9eb5a0e0dd6f57f7d6abe3495719dfe01dbb",
+        "hashType": "sha256",
+        "minSdkVersion": 26,
+        "packageName": "app.quickbar.mobile",
+        "sig": "b39c6b4528850ffac3ce93970ac03be3",
+        "signer": "cff4b1499e5cf1362c8ea570f62fce0f67b422ae6a99b6e48bfd5334fe87269d",
+        "size": 66669,
+        "targetSdkVersion": 35,
+        "uses-permission": [
+          [
+            "android.permission.INTERNET",
+            null
+          ],
+          [
+            "android.permission.FOREGROUND_SERVICE",
+            null
+          ]
+        ],
+        "versionCode": 11,
+        "versionName": "0.11-test"
+      },
       {
         "added": 1797180643000,
         "apkName": "app.quickbar.mobile_10.apk",
