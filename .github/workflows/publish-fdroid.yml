@@ -1,0 +1,25 @@
+name: Publish signed Android package feed
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/publish-fdroid.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Verify and publish the pre-signed public files
+        run: |
+          set -euo pipefail
+          printf "%s  %s\n" b43fd8937300a52d49e3a284e2b660e916dc26325968708ed5212a3eded929d0 fdroid-public.zip | sha256sum --check
+          unzip -oq fdroid-public.zip
+          test -f fdroid/repo/entry.jar
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- fdroid/repo
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish signed F-Droid compatible feed"
+            git push origin HEAD:main
+          fi
