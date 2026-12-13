@@ -18,16 +18,20 @@ import java.util.concurrent.*;
 final class Home {
     static final int STOP=-2;
     static final ExecutorService IO = Executors.newSingleThreadExecutor();
+    private static final ScheduledExecutorService COVER_CLOCK=Executors.newSingleThreadScheduledExecutor();
+    private static final Map<String,Object> COVER_READS=new HashMap<>(); // Access only on IO.
     static final int MINT=0xff97e6cc, DARK=0xff101424, OFF=0xff343b51;
     static final String KEY="quickbar-token";
     final SharedPreferences p;
-    Home(Context c) {p=c.getSharedPreferences("quickbar",0);}
+    final Context app;
+    Home(Context c) {app=c.getApplicationContext();p=app.getSharedPreferences("quickbar",0);}
     record Device(String id,String name,String state,int position,int features) {
         boolean cover(){return id.startsWith("cover.");}
+        boolean moving(){return "opening".equals(state)||"closing".equals(state);}
         boolean usable(){return cover() ? Arrays.asList("open","closed","opening","closing").contains(state) && (features&15)!=0 : state.equals("on")||state.equals("off");}
-        String label(){return (cover()&&position>=0)?name+" · "+(100-position)+"%":name;}
+        String label(){int f=fill();return cover()&&f>=0?name+" · "+f+"%":name;}
         boolean lit(){return !cover()&&state.equals("on");}
-        int fill(){return !cover()?-1:position>=0&&position<=100?100-position:state.equals("closed")?100:state.equals("open")?0:-1;}
+        int fill(){return !cover()?-1:state.equals("closed")?100:position>=0&&position<=100?100-position:state.equals("open")?0:-1;}
         static int targetFromFill(int fill){if(fill<0||fill>100)throw new IllegalArgumentException("Invalid fill");return 100-fill;}
         String coverService(int target){
             if(!cover())return null;
@@ -75,9 +79,12 @@ final class Home {
         return new String(c.doFinal(Base64.decode(data[1],Base64.NO_WRAP)),StandardCharsets.UTF_8);
     }
     static Object req(String base,String token,String path,JSONObject body) throws Exception {
+        return req(base,token,path,body,1800,2200);
+    }
+    static Object req(String base,String token,String path,JSONObject body,int connectMs,int readMs) throws Exception {
         if(!token.matches("[A-Za-z0-9._~-]{10,4096}"))throw new IOException("Invalid token");
         HttpURLConnection c=(HttpURLConnection)new URL(base+path).openConnection(Proxy.NO_PROXY);
-        c.setInstanceFollowRedirects(false); c.setConnectTimeout(1800); c.setReadTimeout(2200);
+        c.setInstanceFollowRedirects(false); c.setConnectTimeout(connectMs); c.setReadTimeout(readMs);
         c.setRequestProperty("Authorization","Bearer "+token); c.setRequestProperty("Accept","application/json");
         try {
             if(body!=null){ c.setRequestMethod("POST");c.setDoOutput(true);c.setRequestProperty("Content-Type","application/json");
@@ -162,10 +169,12 @@ final class Home {
         p.edit().putString("order",String.join(",",next)).putInt("order_revision",p.getInt("order_revision",0)+1).apply();
         return true;
     }
-    void action(String id,Integer position) throws Exception {
+    void action(String id,Integer position) throws Exception { action(id,position,()->{},()->true); }
+    // Returns true only when a read-only follow-up is scheduled.
+    boolean action(String id,Integer position,Runnable finished,java.util.function.BooleanSupplier active) throws Exception {
         if(!ready()||!idSafe(id)||visible().stream().noneMatch(e->e.id.equals(id)))throw new IOException("Device not selected");
         List<Device> list=cached(); Device e;
-        String b=p.getString("base",""); String tok=demo()?"":token();
+        String b=p.getString("base",""), session=p.getString("secret",""); String tok=demo()?"":token();
         if(demo()) e=list.stream().filter(x->x.id.equals(id)).findFirst().orElse(null);
         else e=parse((JSONObject)req(b,tok,"/api/states/"+id,null)); // Never toggle from a stale widget color.
         if(e==null||!id.equals(e.id)||!e.usable())throw new IOException("Device unavailable");
@@ -204,8 +213,61 @@ final class Home {
                     catch(Exception unavailable){break;}
                 }
             }
+            if(!sameConnection(b,session))return false;
             if(latest!=null){list.removeIf(x->x.id.equals(id));list.add(latest);saveStates(list);}
+            if(e.cover()){
+                COVER_READS.remove(id);
+                // The service response may be an intermediate position or an old snapshot.
+                if(target==STOP||!coverArrived(latest,target)){
+                    Object marker=new Object();
+                    COVER_READS.put(id,marker);
+                    trackCover(b,session,id,target,marker,System.nanoTime()+TimeUnit.SECONDS.toNanos(90),1100,0,finished,active);
+                    return true;
+                }
+            }
         }
+        return false;
+    }
+    boolean sameConnection(String base,String session){
+        return !demo()&&p.contains("secret")&&base.equals(p.getString("base",""))&&session.equals(p.getString("secret",""));
+    }
+    static boolean coverArrived(Device d,int target){
+        if(d==null||!d.cover()||!d.usable()||d.moving())return false;
+        if(target==STOP)return d.position()>=0||"closed".equals(d.state());
+        if(target==0)return "closed".equals(d.state())||d.position()==0;
+        if(target==100)return d.position()==100||d.position()<0&&"open".equals(d.state());
+        return d.position()==target;
+    }
+    void trackCover(String base,String session,String id,int target,Object marker,long until,long delay,int failures,Runnable finished,java.util.function.BooleanSupplier active){
+        COVER_CLOCK.schedule(()->IO.execute(()->{
+            boolean again=false,failed=false;
+            try{
+                if(!active.getAsBoolean()||COVER_READS.get(id)!=marker||
+                   !sameConnection(base,session)||System.nanoTime()>=until)return;
+                Device next=parse((JSONObject)req(base,token(),"/api/states/"+id,null,700,850)); // GET only.
+                if(!active.getAsBoolean()||!sameConnection(base,session))return;
+                if(next!=null&&id.equals(next.id())){
+                    List<Device> list=cached();
+                    int index=-1;
+                    for(int i=0;i<list.size();i++)if(id.equals(list.get(i).id())){index=i;break;}
+                    if(index<0)return;
+                    if(!next.equals(list.get(index))){
+                        list.set(index,next);saveStates(list);
+                        QuickWidget.redrawStates(app);
+                    }
+                }
+                again=!coverArrived(next,target);
+            }catch(Exception unavailable){
+                failed=true;again=failures<2; // Retry state reads only, never commands.
+            }finally{
+                if(again&&System.nanoTime()<until){
+                    trackCover(base,session,id,target,marker,until,target==STOP?1300:3300,failed?failures+1:0,finished,active);
+                }else{
+                    if(COVER_READS.get(id)==marker)COVER_READS.remove(id);
+                    finished.run();
+                }
+            }
+        }),delay,TimeUnit.MILLISECONDS);
     }
     static boolean matchesLightCommand(Device device,String service){
         return device!=null&&!device.cover()&&

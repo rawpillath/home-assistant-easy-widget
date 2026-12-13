@@ -212,6 +212,7 @@ public final class QuickWidget extends AppWidgetProvider {
         int last=scroll?0:WidgetPaging.last(devices.size(),quota);
         v.setTextViewText(R.id.widgetHeader,last>0?title+" "+(page+1)+"/"+(last+1):title);
         boolean prev=page>0||!sort&&section>0,next=page<last||!sort&&section+1<groups.size();
+        v.setViewVisibility(R.id.widgetNavigation,prev||next?android.view.View.VISIBLE:android.view.View.GONE);
         v.setViewVisibility(R.id.prevPage,prev?android.view.View.VISIBLE:android.view.View.GONE);
         v.setViewVisibility(R.id.nextPage,next?android.view.View.VISIBLE:android.view.View.GONE);
         if(prev)v.setOnClickPendingIntent(R.id.prevPage,intent(c,id,PAGE,"-1"));

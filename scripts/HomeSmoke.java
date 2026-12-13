@@ -62,6 +62,18 @@ public class HomeSmoke {
         if(!"stop_cover".equals(stopBlind.coverService(Home.STOP))||blind.coverService(Home.STOP)!=null
             ||WidgetTap.decode("cover.blind:-2").position()!=Home.STOP||WidgetTap.decode("light.bedroom:-2")!=null)
             throw new AssertionError("stop capability and direction-independent routing");
+        Home.Device staleAtEnd=new Home.Device("cover.blind","Blind","closed",22,15);
+        Home.Device atMidpoint=new Home.Device("cover.blind","Blind","open",22,15);
+        Home.Device closingAtZero=new Home.Device("cover.blind","Blind","closing",0,15);
+        Home.Device fullyOpen=new Home.Device("cover.blind","Blind","open",100,15);
+        if(staleAtEnd.fill()!=100||!staleAtEnd.label().endsWith("100%")
+            ||!endOnly.label().endsWith("100%")||!Home.coverArrived(staleAtEnd,0)
+            ||Home.coverArrived(stopBlind,0)||Home.coverArrived(closingAtZero,0)||Home.coverArrived(atMidpoint,0)
+            ||atMidpoint.fill()!=78||Home.coverArrived(atMidpoint,100)||!Home.coverArrived(fullyOpen,100)
+            ||!Home.coverArrived(atMidpoint,22)||Home.coverArrived(stopBlind,22)
+            ||!Home.coverArrived(atMidpoint,Home.STOP)||Home.coverArrived(stopBlind,Home.STOP)
+            ||Home.coverArrived(lightOn,0)||Home.coverArrived(unavailable,0))
+            throw new AssertionError("stop then close: intermediate and moving states must not end follow-up; reported closed wins over stale position");
         if(WidgetTap.decode("cover.blind:25").position()!=25||WidgetTap.decode("cover.blind:75").position()!=75)
             throw new AssertionError("position presets");
         var pages=java.util.List.of(new WidgetSections.Section("Alle",true,java.util.List.of()),
@@ -77,6 +89,10 @@ public class HomeSmoke {
         if(fresh.size()!=1||!fresh.get(0).all()||!"Alle Geräte".equals(fresh.get(0).title())
             ||!WidgetSections.devices(java.util.List.of(blind,lightOn),fresh.get(0)).equals(java.util.List.of(blind,lightOn)))
             throw new AssertionError("fresh setup shows one titled page with all devices");
+        if(WidgetPaging.swipeStep(-100,10,54)!=1||WidgetPaging.swipeStep(100,10,54)!=-1
+            ||WidgetPaging.swipeStep(40,0,54)!=0||WidgetPaging.swipeStep(80,85,54)!=0
+            ||WidgetPaging.swipeStep(90,65,54)!=0||WidgetPaging.swipeStep(Float.NaN,0,54)!=0)
+            throw new AssertionError("only a decisive horizontal swipe changes pages");
         System.out.println("Android URL, entity gate, widget paging, device ordering, and light/cover widget smoke tests passed.");
     }
     static void pageCoverage(int n,int width) {

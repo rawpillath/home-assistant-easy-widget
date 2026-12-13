@@ -11,7 +11,7 @@ trap 'rm -rf "$scratch"' EXIT
 cd "$p/app/src/main"
 mkdir -p "$scratch/gen" "$scratch/classes"
 "$bt/aapt2" compile --dir res -o "$scratch/res.zip"
-"$bt/aapt2" link -I "$jar" --manifest AndroidManifest.xml --min-sdk-version 26 --target-sdk-version 35 --version-code 11 --version-name 0.11-test --java "$scratch/gen" -o "$scratch/res.apk" "$scratch/res.zip"
+"$bt/aapt2" link -I "$jar" --manifest AndroidManifest.xml --min-sdk-version 26 --target-sdk-version 35 --version-code 13 --version-name 0.13-test --java "$scratch/gen" -o "$scratch/res.apk" "$scratch/res.zip"
 find java "$scratch/gen" -name '*.java' -print > "$scratch/source.txt"
 if [[ -n "${QUICKBAR_ECJ:-}" ]]; then
     compiler=(java -jar "$QUICKBAR_ECJ" -17)
@@ -34,6 +34,6 @@ signing=${QUICKBAR_TEST_KEYSTORE:-"$dest/quickbar-local-test.jks"}
 if [[ ! -f "$signing" ]]; then
     keytool -genkeypair -keystore "$signing" -storepass android -keypass android -alias quickbar-test -keyalg RSA -keysize 2048 -validity 365 -dname "CN=Quick Bar Local Test" >/dev/null 2>&1
 fi
-"$bt/apksigner" sign --ks "$signing" --ks-key-alias quickbar-test --ks-pass pass:android --key-pass pass:android --out "$dest/Quick-Bar-Android-0.11-test.apk" "$scratch/aligned.apk"
-"$bt/apksigner" verify --verbose "$dest/Quick-Bar-Android-0.11-test.apk"
-"$bt/aapt2" dump badging "$dest/Quick-Bar-Android-0.11-test.apk" | head -15 || true
+"$bt/apksigner" sign --ks "$signing" --ks-key-alias quickbar-test --ks-pass pass:android --key-pass pass:android --out "$dest/Quick-Bar-Android-0.13-test.apk" "$scratch/aligned.apk"
+"$bt/apksigner" verify --verbose "$dest/Quick-Bar-Android-0.13-test.apk"
+"$bt/aapt2" dump badging "$dest/Quick-Bar-Android-0.13-test.apk" | head -15 || true

@@ -1,0 +1,72 @@
+{
+  "repo": {
+    "timestamp": 1797183414000
+  },
+  "packages": {
+    "app.quickbar.mobile": {
+      "metadata": {
+        "lastUpdated": 1797183414000
+      },
+      "versions": {
+        "a95e537824e4a4d0ed387e18ee6b205f364e9f7f1cf7e978ae795772f75485f8": {
+          "added": 1797183414000,
+          "file": {
+            "name": "/app.quickbar.mobile_13.apk",
+            "sha256": "a95e537824e4a4d0ed387e18ee6b205f364e9f7f1cf7e978ae795772f75485f8",
+            "size": 70765
+          },
+          "manifest": {
+            "versionName": "0.13-test",
+            "versionCode": 13,
+            "usesSdk": {
+              "minSdkVersion": 26,
+              "targetSdkVersion": 35
+            },
+            "signer": {
+              "sha256": [
+                "cff4b1499e5cf1362c8ea570f62fce0f67b422ae6a99b6e48bfd5334fe87269d"
+              ]
+            },
+            "usesPermission": [
+              {
+                "name": "android.permission.INTERNET"
+              },
+              {
+                "name": "android.permission.FOREGROUND_SERVICE"
+              }
+            ]
+          }
+        },
+        "dda39fcaa08678f9a5d4aa4d225c9eb5a0e0dd6f57f7d6abe3495719dfe01dbb": {
+          "added": 1797181139000,
+          "file": {
+            "name": "/app.quickbar.mobile_11.apk",
+            "sha256": "dda39fcaa08678f9a5d4aa4d225c9eb5a0e0dd6f57f7d6abe3495719dfe01dbb",
+            "size": 66669
+          },
+          "manifest": {
+            "versionName": "0.11-test",
+            "versionCode": 11,
+            "usesSdk": {
+              "minSdkVersion": 26,
+              "targetSdkVersion": 35
+            },
+            "signer": {
+              "sha256": [
+                "cff4b1499e5cf1362c8ea570f62fce0f67b422ae6a99b6e48bfd5334fe87269d"
+              ]
+            },
+            "usesPermission": [
+              {
+                "name": "android.permission.INTERNET"
+              },
+              {
+                "name": "android.permission.FOREGROUND_SERVICE"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

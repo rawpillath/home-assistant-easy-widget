@@ -14,7 +14,10 @@ import java.util.*;
 public final class MainActivity extends Activity {
     Home home; LinearLayout stage; boolean busy=false,form=false,coverDragging=false;
     ScrollView currentScroll;
-    int appSection;
+    int appSection,appPageCount=1;
+    boolean swipeArmed;
+    float swipeX,swipeY;
+    final ArrayList<View> sliderZones=new ArrayList<>();
     String pick(String de,String en){return home.p.getInt("lang",0)==1?de:en;}
     Handler timer=new Handler(Looper.getMainLooper());
     final Runnable tick=new Runnable(){public void run(){
@@ -45,8 +48,11 @@ public final class MainActivity extends Activity {
         if(!home.p.contains("lang"))new AlertDialog.Builder(this).setTitle("Choose your language").setCancelable(false).setItems(langs,(a,i)->{home.p.edit().putInt("lang",i).apply();screen();}).show();
         screen();
     }
-    @Override protected void onResume(){super.onResume();timer.postDelayed(tick,12000);}
-    @Override protected void onPause(){super.onPause();timer.removeCallbacks(tick);}
+    final SharedPreferences.OnSharedPreferenceChangeListener stateListener=(prefs,key)->{
+        if("states".equals(key)&&!form&&!busy&&!coverDragging&&!swipeArmed)screen();
+    };
+    @Override protected void onResume(){super.onResume();home.p.registerOnSharedPreferenceChangeListener(stateListener);timer.post(tick);}
+    @Override protected void onPause(){home.p.unregisterOnSharedPreferenceChangeListener(stateListener);super.onPause();timer.removeCallbacks(tick);}
     int dp(int n){return (int)(n*getResources().getDisplayMetrics().density+.5f);}
     GradientDrawable bg(int color,int r){GradientDrawable x=new GradientDrawable();x.setColor(color);x.setCornerRadius(dp(r));return x;}
     LinearLayout linear(boolean h){LinearLayout l=new LinearLayout(this);l.setOrientation(h?0:1);return l;}
@@ -58,8 +64,45 @@ public final class MainActivity extends Activity {
         v.setOnClickListener(x->r.run());return v;
     }
     void add(LinearLayout l,View v,int h){ LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,dp(h));p.bottomMargin=dp(8);l.addView(v,p);}
+    void showPage(int next){
+        int target=WidgetSections.index(next,appPageCount);
+        if(appSection==target)return;
+        appSection=target;
+        if(currentScroll!=null)currentScroll.scrollTo(0,0);
+        screen();
+    }
+    boolean startsOnSlider(float x,float y){
+        int[] loc=new int[2];
+        for(View slider:sliderZones)if(slider.isShown()){
+            slider.getLocationOnScreen(loc);
+            if(x>=loc[0]&&x<loc[0]+slider.getWidth()&&y>=loc[1]&&y<loc[1]+slider.getHeight())return true;
+        }
+        return false;
+    }
+    @Override public boolean dispatchTouchEvent(MotionEvent event){
+        switch(event.getActionMasked()){
+            case MotionEvent.ACTION_DOWN -> {
+                swipeX=event.getRawX();swipeY=event.getRawY();
+                swipeArmed=!form&&!coverDragging&&appPageCount>1&&!startsOnSlider(swipeX,swipeY);
+            }
+            case MotionEvent.ACTION_CANCEL,MotionEvent.ACTION_POINTER_DOWN,MotionEvent.ACTION_POINTER_UP -> swipeArmed=false;
+            case MotionEvent.ACTION_UP -> {
+                boolean armed=swipeArmed;swipeArmed=false;
+                int step=armed?WidgetPaging.swipeStep(event.getRawX()-swipeX,event.getRawY()-swipeY,dp(54)):0;
+                if(step!=0){
+                    MotionEvent cancel=MotionEvent.obtain(event);
+                    cancel.setAction(MotionEvent.ACTION_CANCEL);
+                    try{super.dispatchTouchEvent(cancel);}finally{cancel.recycle();}
+                    showPage(appSection+step);
+                    return true;
+                }
+            }
+        }
+        return super.dispatchTouchEvent(event);
+    }
     void screen(){
         if(isFinishing()||isDestroyed())return;
+        sliderZones.clear();
         int previousY=currentScroll==null?0:currentScroll.getScrollY();
         form=!home.ready(); ScrollView scroll=new ScrollView(this);currentScroll=scroll;
         if(!form&&previousY>0)scroll.post(()->{if(currentScroll==scroll)scroll.scrollTo(0,previousY);});
@@ -67,7 +110,7 @@ public final class MainActivity extends Activity {
         scroll.setOnApplyWindowInsetsListener((view,in)->{view.setPadding(in.getSystemWindowInsetLeft(),in.getSystemWindowInsetTop(),in.getSystemWindowInsetRight(),in.getSystemWindowInsetBottom());return in;});
         stage=linear(false);stage.setPadding(dp(20),dp(17),dp(20),dp(24));scroll.addView(stage);setContentView(scroll);
         TextView t=title("Fi   "+s(0),25);t.setTypeface(null,Typeface.BOLD);add(stage,t,43);
-        if(form){showLogin();return;}
+        if(form){appPageCount=1;showLogin();return;}
         add(stage,title(home.demo()?"DEMO · No connection":"Home Assistant",13),26);
         LinearLayout row=linear(true);
         row.addView(control(s(3),Home.OFF,this::menu),new LinearLayout.LayoutParams(0,-1,1));
@@ -75,7 +118,8 @@ public final class MainActivity extends Activity {
         add(stage,row,45);
         add(stage,control("↕  "+extra(0),Home.OFF,()->new DeviceSortDialog(this,home.visible()).show()),43);
         List<WidgetSections.Section> pages=QuickWidget.sections(this,home);
-        appSection=WidgetSections.index(appSection,pages.size());
+        appPageCount=pages.size();
+        appSection=WidgetSections.index(appSection,appPageCount);
         LinearLayout pageRow=linear(true);
         TextView heading=title(pages.get(appSection).title()+(pages.size()>1?"  ▾":""),13);
         heading.setTextColor(Home.MINT);heading.setTypeface(null,Typeface.BOLD);
@@ -86,10 +130,20 @@ public final class MainActivity extends Activity {
             List<WidgetSections.Section> sections=QuickWidget.sections(this,home);
             String[] names=new String[sections.size()];for(int idx=0;idx<names.length;idx++)names[idx]=sections.get(idx).title();
             new AlertDialog.Builder(this).setTitle(pick("Seite auswählen","Choose page")).setItems(names,(d,which)->{
-                appSection=which;currentScroll.scrollTo(0,0);screen();
+                showPage(which);
             }).show();
         });
+        if(appSection>0){
+            TextView previous=control("⟵",Home.OFF,()->showPage(appSection-1));
+            previous.setContentDescription(getString(R.string.prev_page));
+            pageRow.addView(previous,new LinearLayout.LayoutParams(dp(54),-1));
+        }
         pageRow.addView(heading,new LinearLayout.LayoutParams(0,-1,1));
+        if(appSection+1<appPageCount){
+            TextView next=control("⟶",Home.OFF,()->showPage(appSection+1));
+            next.setContentDescription(getString(R.string.next_page));
+            pageRow.addView(next,new LinearLayout.LayoutParams(dp(54),-1));
+        }
         TextView addPage=control("+",Home.OFF,()->{
             List<WidgetSections.Section> sections=QuickWidget.sections(this,home);
             if(sections.size()<WidgetSections.MAX)editPage(sections.size(),sections);
@@ -158,6 +212,7 @@ public final class MainActivity extends Activity {
         seek.setSplitTrack(false);
         seek.setProgressDrawable(new ColorDrawable(Color.TRANSPARENT));
         seek.setContentDescription(e.name());
+        sliderZones.add(seek);
         int initial=Math.max(0,e.fill());
         seek.setProgress(initial);
         View fillView=new View(this);fillView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
