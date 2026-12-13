@@ -1,0 +1,40 @@
+name: Publish Android 0.13
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/release-013.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Verify and publish reviewed source and feed
+        run: |
+          set -euo pipefail
+          echo "c48b656593dd526e3922609cf5917326a9126dc7a9f2c915e6f21f52fc53026d  release-013-public.zip" | sha256sum --check
+          unzip -oq release-013-public.zip
+          echo "a95e537824e4a4d0ed387e18ee6b205f364e9f7f1cf7e978ae795772f75485f8  fdroid/repo/app.quickbar.mobile_13.apk" | sha256sum --check
+          jarsigner -verify fdroid/repo/entry.jar
+          rm -f android-source.zip
+          zip -qr android-source.zip .gitignore LICENSE app scripts build.gradle settings.gradle
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- .gitignore LICENSE README.md app scripts build.gradle settings.gradle android-source.zip fdroid/repo
+          git add --force -- fdroid/repo/app.quickbar.mobile_13.apk
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish Android 0.13 source and signed package feed"
+            git push origin HEAD:main
+          fi
+      - name: Publish APK and checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view v0.13.0 >/dev/null 2>&1; then exit 0; fi
+          commit=$(git rev-parse HEAD)
+          cp fdroid/repo/app.quickbar.mobile_13.apk "$RUNNER_TEMP/Home-Assistant-Easy-Widget-0.13.apk"
+          cd "$RUNNER_TEMP"
+          sha256sum Home-Assistant-Easy-Widget-0.13.apk > SHA256SUMS.txt
+          gh release create v0.13.0 Home-Assistant-Easy-Widget-0.13.apk SHA256SUMS.txt --repo rawpillath/home-assistant-easy-widget --target "$commit" --title "Home Assistant Easy Widget 0.13.0" --latest --notes "Swipe between pages in the app and use wider arrows in the widget. Shutter position follows the state reported by Home Assistant after a command without repeating the command. Closed displays 100%. Deutsch: In der App per Wischen zwischen Seiten wechseln, im Widget mit breiten Pfeilen. Die Rollo-Anzeige aktualisiert sich nach der Fahrt weiter; bei geschlossenem Rollo zeigt sie 100 %. Signierte Android-Vollversion; ein direktes Update der bisherigen GitHub- und F-Droid-Version ist möglich."
