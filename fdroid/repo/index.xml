@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<fdroid>
+	<repo icon="easy-widget.png" name="Home Assistant Easy Widget" pubkey="308203fc30820264a003020102020900bfa88eaa6e7a2d00300d06092a864886f70d01010c0500302b31293027060355040313204669626f6e61636369204561737920576964676574205265706f7369746f72793020170d3236313231333136353034325a180f32303534303433303136353034325a302b31293027060355040313204669626f6e61636369204561737920576964676574205265706f7369746f7279308201a2300d06092a864886f70d01010105000382018f003082018a0282018100f5fba2f148af2b1ec5d7d7b14784d2edff4d1be764c77229fef607ccb8d808b976241d18f20123678ea593b1462750b0f898440ee47449aff9c30abda9570646969884d7dd2fd6b5d24e3c1beebdc646189d80812b4909d24854f4d925e926923bf0e844f347ad7b017f8ccb88e828b8e052149fa3560304a73088b6da2889ed4c5e10adf365ad387cde8d45ee4b6f0a7c293c7c3cbf99822bd29ed8a0d2ed6d6f66fe82704f1ac405fd9c026b62c1724dd99921d2084659e5cba32c6300ca83b3833970f420dfe923aad4fc6e0afda27efc598fede823c6b0f2f3f3b92267093262733f21a2e4b60aace2ba7b5c11221f4ff69ccb78282a27d5364edf51929f202821164a7dc3a80095e443ba4e67aac175dbb26dd858707cc38858ea23dd780f31444e16382c024e8eb1b7bf8faf67acabbe5bfbb62224c802f9c2ad0615432b80b7157f1b3ffc9f4784fcc168d59f531280b9b7dc759cbdd88b80a3d7aa7cef1423a550b1f0556c230fa4c207b30ef9f98d0f698721e0907a28ca42a19beb0203010001a321301f301d0603551d0e04160414575741a9dae2ce4eaa5594e7d45fb565498b83db300d06092a864886f70d01010c05000382018100b0c3a17f598fb1979ff414d6e0dc8cebad2b8233f056f5a0f0eb4f587b201c6226733087889ba6e179cd3be0534a9f1f83495479d3740d3b55976494c47cb45c8be7a1133fcef303330c55d1ea8b3246e705e1d54f274bf2701b100ecc74be2513bf20f84920761f2aabd6799f3e170c208ab4fb98420d4c121ae2dd5daba69cafc8530b18e62dc2316d226142831e9720b3ba3fb67fec1bcdf6278e2ac5a0e873dc8398632e3456faf2520ee433846026c22b1af95092de6ba080e4f1773f0eface7d472185a32ec1006117c8f08c1bdd6490c635601dce2be947ecf2dff74a0c38a91468d73ede2fb6cadd51de0959390e4664228de202b832f48745b99f75679aa4508875278ea55c799353f01228773363b2ad921f96abf2261043dc1e422274167315bc028947270d52aee4ccb40475a19c46a9c981ad5b48efaa9f3bbbf590b51cf5aab2fd8970829fe2610f28f9c1d015de409cb3e7fb83bd1761e034d8007473c4b4863878ab494804bf3069df4e0c3871035c78d737841525a93ba0" timestamp="1797180659" url="https://raw.githubusercontent.com/rawpillath/home-assistant-easy-widget/main/fdroid/repo" version="20002">
+		<description>Independent signed Android app feed maintained by Fibonacci.</description>
+	</repo>
+	<application id="app.quickbar.mobile">
+		<id>app.quickbar.mobile</id>
+		<added>2026-12-13</added>
+		<lastupdated>2026-12-13</lastupdated>
+		<name>Home Assistant Easy Widget</name>
+		<summary>Home Assistant controls on your Android home screen</summary>
+		<desc>Independent Home Assistant Android widget. Switch lights and switches,
+open, stop or close supported shutters, and make named pages.
+It connects directly to your Home Assistant instance and has no tracking.
+</desc>
+		<license>MIT</license>
+		<categories>System</categories>
+		<category>System</category>
+		<web>https://github.com/rawpillath/home-assistant-easy-widget</web>
+		<source>https://github.com/rawpillath/home-assistant-easy-widget</source>
+		<tracker>https://github.com/rawpillath/home-assistant-easy-widget/issues</tracker>
+		<changelog>https://github.com/rawpillath/home-assistant-easy-widget/releases</changelog>
+		<author>Fibonacci</author>
+		<marketversion>0.10-test</marketversion>
+		<marketvercode>10</marketvercode>
+		<package>
+			<version>0.10-test</version>
+			<versioncode>10</versioncode>
+			<apkname>app.quickbar.mobile_10.apk</apkname>
+			<hash type="sha256">19b19b65f878568f6ab843339834f9fc10a0d42010092a1fe730eeeb2c131971</hash>
+			<size>70998</size>
+			<sdkver>26</sdkver>
+			<targetSdkVersion>35</targetSdkVersion>
+			<added>2026-12-13</added>
+			<sig>b39c6b4528850ffac3ce93970ac03be3</sig>
+			<permissions>FOREGROUND_SERVICE,INTERNET</permissions>
+		</package>
+	</application>
+</fdroid>

@@ -1,0 +1,84 @@
+{
+  "repo": {
+    "name": {
+      "en-US": "Home Assistant Easy Widget"
+    },
+    "description": {
+      "en-US": "Independent signed Android app feed maintained by Fibonacci."
+    },
+    "icon": {
+      "en-US": {
+        "name": "/icons/easy-widget.png",
+        "sha256": "bf7e81544ff0197337fb7a6cd5311cca9d1926cf2957193bbf733d84e9d71dfd",
+        "size": 20977
+      }
+    },
+    "address": "https://raw.githubusercontent.com/rawpillath/home-assistant-easy-widget/main/fdroid/repo",
+    "timestamp": 1797180659000,
+    "categories": {
+      "System": {
+        "name": {
+          "en-US": "System"
+        }
+      }
+    }
+  },
+  "packages": {
+    "app.quickbar.mobile": {
+      "metadata": {
+        "added": 1797180643000,
+        "categories": [
+          "System"
+        ],
+        "changelog": "https://github.com/rawpillath/home-assistant-easy-widget/releases",
+        "issueTracker": "https://github.com/rawpillath/home-assistant-easy-widget/issues",
+        "lastUpdated": 1797180643000,
+        "license": "MIT",
+        "sourceCode": "https://github.com/rawpillath/home-assistant-easy-widget",
+        "webSite": "https://github.com/rawpillath/home-assistant-easy-widget",
+        "authorName": "Fibonacci",
+        "name": {
+          "en-US": "Home Assistant Easy Widget"
+        },
+        "summary": {
+          "en-US": "Home Assistant controls on your Android home screen"
+        },
+        "description": {
+          "en-US": "Independent Home Assistant Android widget. Switch lights and switches,\nopen, stop or close supported shutters, and make named pages.\nIt connects directly to your Home Assistant instance and has no tracking.\n"
+        },
+        "preferredSigner": "cff4b1499e5cf1362c8ea570f62fce0f67b422ae6a99b6e48bfd5334fe87269d"
+      },
+      "versions": {
+        "19b19b65f878568f6ab843339834f9fc10a0d42010092a1fe730eeeb2c131971": {
+          "added": 1797180643000,
+          "file": {
+            "name": "/app.quickbar.mobile_10.apk",
+            "sha256": "19b19b65f878568f6ab843339834f9fc10a0d42010092a1fe730eeeb2c131971",
+            "size": 70998
+          },
+          "manifest": {
+            "versionName": "0.10-test",
+            "versionCode": 10,
+            "usesSdk": {
+              "minSdkVersion": 26,
+              "targetSdkVersion": 35
+            },
+            "signer": {
+              "sha256": [
+                "cff4b1499e5cf1362c8ea570f62fce0f67b422ae6a99b6e48bfd5334fe87269d"
+              ]
+            },
+            "usesPermission": [
+              {
+                "name": "android.permission.INTERNET"
+              },
+              {
+                "name": "android.permission.FOREGROUND_SERVICE"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

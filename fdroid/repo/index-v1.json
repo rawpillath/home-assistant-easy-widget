@@ -1,0 +1,63 @@
+{
+  "repo": {
+    "timestamp": 1797180659000,
+    "version": 20002,
+    "name": "Home Assistant Easy Widget",
+    "icon": "easy-widget.png",
+    "address": "https://raw.githubusercontent.com/rawpillath/home-assistant-easy-widget/main/fdroid/repo",
+    "description": "Independent signed Android app feed maintained by Fibonacci."
+  },
+  "requests": {
+    "install": [],
+    "uninstall": []
+  },
+  "apps": [
+    {
+      "authorName": "Fibonacci",
+      "categories": [
+        "System"
+      ],
+      "changelog": "https://github.com/rawpillath/home-assistant-easy-widget/releases",
+      "suggestedVersionName": "0.10-test",
+      "suggestedVersionCode": "10",
+      "description": "Independent Home Assistant Android widget. Switch lights and switches,\nopen, stop or close supported shutters, and make named pages.\nIt connects directly to your Home Assistant instance and has no tracking.\n",
+      "issueTracker": "https://github.com/rawpillath/home-assistant-easy-widget/issues",
+      "license": "MIT",
+      "name": "Home Assistant Easy Widget",
+      "sourceCode": "https://github.com/rawpillath/home-assistant-easy-widget",
+      "summary": "Home Assistant controls on your Android home screen",
+      "webSite": "https://github.com/rawpillath/home-assistant-easy-widget",
+      "added": 1797180643000,
+      "packageName": "app.quickbar.mobile",
+      "lastUpdated": 1797180643000
+    }
+  ],
+  "packages": {
+    "app.quickbar.mobile": [
+      {
+        "added": 1797180643000,
+        "apkName": "app.quickbar.mobile_10.apk",
+        "hash": "19b19b65f878568f6ab843339834f9fc10a0d42010092a1fe730eeeb2c131971",
+        "hashType": "sha256",
+        "minSdkVersion": 26,
+        "packageName": "app.quickbar.mobile",
+        "sig": "b39c6b4528850ffac3ce93970ac03be3",
+        "signer": "cff4b1499e5cf1362c8ea570f62fce0f67b422ae6a99b6e48bfd5334fe87269d",
+        "size": 70998,
+        "targetSdkVersion": 35,
+        "uses-permission": [
+          [
+            "android.permission.INTERNET",
+            null
+          ],
+          [
+            "android.permission.FOREGROUND_SERVICE",
+            null
+          ]
+        ],
+        "versionCode": 10,
+        "versionName": "0.10-test"
+      }
+    ]
+  }
+}
