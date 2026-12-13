@@ -1,0 +1,26 @@
+name: Materialize reviewed Android source
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/materialize-source.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Verify and unpack source
+        run: |
+          set -euo pipefail
+          printf "%s  %s\n" b2a9cba71eff51e36993a25c45d7a9b41babfcb8317ffeb5a4bce831e388fd09 android-source.zip | sha256sum --check
+          unzip -oq android-source.zip
+          test -f app/src/main/AndroidManifest.xml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- .gitignore app scripts build.gradle settings.gradle
+          if ! git diff --cached --quiet; then
+            git commit -m "Expose reviewed Android source tree"
+            git push origin HEAD:main
+          fi
