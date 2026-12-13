@@ -1,0 +1,40 @@
+name: Publish Android 0.11
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/release-011.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Verify the reviewed public files
+        run: |
+          set -euo pipefail
+          printf "%s  %s\n" fc113741db0d06307c4967e82b8a965037a94a9df2274055339f364001acf773 release-011-public.zip | sha256sum --check
+          unzip -oq release-011-public.zip
+          printf "%s  %s\n" dda39fcaa08678f9a5d4aa4d225c9eb5a0e0dd6f57f7d6abe3495719dfe01dbb fdroid/repo/app.quickbar.mobile_11.apk | sha256sum --check
+          git rm --ignore-unmatch -- app/src/main/res/layout/widget_wide.xml app/src/main/res/layout/widget_cover_wide.xml app/src/main/res/layout/widget_horizontal_tile.xml
+          rm -f android-source.zip
+          zip -qr android-source.zip .gitignore LICENSE app scripts build.gradle settings.gradle
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- .gitignore LICENSE README.md app scripts build.gradle settings.gradle android-source.zip fdroid/repo
+          git add --force -- fdroid/repo/app.quickbar.mobile_11.apk
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish Android 0.11 source and signed package feed"
+            git push origin HEAD:main
+          fi
+      - name: Publish APK and checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view v0.11.0 >/dev/null 2>&1; then exit 0; fi
+          commit=$(git rev-parse HEAD)
+          cp fdroid/repo/app.quickbar.mobile_11.apk "$RUNNER_TEMP/Home-Assistant-Easy-Widget-0.11.apk"
+          cd "$RUNNER_TEMP"
+          sha256sum Home-Assistant-Easy-Widget-0.11.apk > SHA256SUMS.txt
+          gh release create v0.11.0 Home-Assistant-Easy-Widget-0.11.apk SHA256SUMS.txt --repo rawpillath/home-assistant-easy-widget --target "$commit" --title "Home Assistant Easy Widget 0.11.0" --latest --notes "Android 8+. Vertical layout only, one All devices page by default, optional named pages, and a lightly translucent widget. German: Nur vertikal, standardmäßig eine Seite mit allen Geräten, weitere benennbare Seiten per Plus. Das Widget bleibt leicht transparent. Standalone APK; updates the previous public GitHub/F-Droid build with its existing signature."
